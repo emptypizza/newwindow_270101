@@ -1,0 +1,14 @@
+{
+  "name": "newwindow_270101",
+  "version": "1.0.0",
+  "private": true,
+  "description": "(주)새창 관허 폐차 직유입 마케팅·영업 & 최성진 청년대표(리싸이클 컴퍼니) 2027 지원사업·저금리대출 실행 플레이북",
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js && node scripts/verify.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
