@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 560" role="img" aria-labelledby="map-title map-desc">
   <title id="map-title">newwindow_270101 투트랙 실행 맵</title>
-  <desc id="map-desc">좌측 관허 (주)새창 직유입 마케팅·영업 퍼널과 우측 리싸이클 컴퍼니 최성진 대표 지원사업·저금리대출 사다리 다이어그램</desc>
+  <desc id="map-desc">좌측 관허 (주)새창 직유입 마케팅·영업 퍼널(지급수수료 3.14억 내 브로커 대체분 측정·외주비 2.88억 분리)과 우측 리싸이클 컴퍼니 최성진 대표 조건부 지원사업·총 차입 상한 1.5억 사다리 다이어그램</desc>
   <defs>
     <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#f2f3ea"/>
@@ -15,7 +15,7 @@
   <path d="M0 96h820M0 464h820M410 0v560" stroke="#173f34" stroke-opacity="0.06" stroke-width="1"/>
 
   <!-- Top Header Label -->
-  <text x="42" y="54" fill="#173f34" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">LEGAL SEPARATION · DUAL TRACK ARCHITECTURE</text>
+  <text x="42" y="54" fill="#173f34" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">ROUND 2 AUDITED · DUAL TRACK ARCHITECTURE</text>
   <rect x="614" y="34" width="164" height="30" rx="15" fill="#173f34"/>
   <text x="696" y="54" text-anchor="middle" fill="#e6f0b9" font-family="sans-serif" font-size="12" font-weight="700">자동차관리법 제57조의2</text>
 
@@ -26,24 +26,24 @@
   <rect x="62" y="114" width="144" height="26" rx="13" fill="#e6f0b9"/>
   <text x="134" y="131" text-anchor="middle" fill="#173f34" font-family="sans-serif" font-size="11" font-weight="800">TRACK 1 · 관허 단독</text>
   <text x="62" y="176" fill="#fffef9" font-family="sans-serif" font-size="25" font-weight="800">(주)새창 직유입</text>
-  <text x="62" y="202" fill="#b7cfc2" font-family="sans-serif" font-size="13">폐차 광고·B2C 차주·B2B 법인/정비소</text>
+  <text x="62" y="202" fill="#b7cfc2" font-family="sans-serif" font-size="13">플레이스 + 핵심글 2편 + 카톡 4줄 방어</text>
 
   <rect x="62" y="226" width="304" height="58" rx="12" fill="#214f42"/>
-  <text x="78" y="250" fill="#e6f0b9" font-family="sans-serif" font-size="11" font-weight="700">5대 저비용 채널 (자체 운영 우선)</text>
-  <text x="78" y="270" fill="#fffef9" font-family="sans-serif" font-size="12.5">플레이스·블로그 · 카톡 · 당근 · GBP · 쇼츠</text>
+  <text x="78" y="250" fill="#e6f0b9" font-family="sans-serif" font-size="11" font-weight="700">1~2월 Go 핵심 (쇼츠 Cut · 유료광고 Hold)</text>
+  <text x="78" y="270" fill="#fffef9" font-family="sans-serif" font-size="12.5">네이버 플레이스 · 카톡 3분 정찰 견적</text>
 
   <path d="M214 284v18m-5-5 5 5 5-5" stroke="#e6f0b9" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 
   <rect x="62" y="304" width="304" height="58" rx="12" fill="#214f42"/>
-  <text x="78" y="328" fill="#e89862" font-family="sans-serif" font-size="11" font-weight="700">전환 퍼널 &amp; 신뢰 기준</text>
-  <text x="78" y="348" fill="#fffef9" font-family="sans-serif" font-size="12.5">3분 사진 정찰 견적 · 합의 외 감가 0원 · 반차</text>
+  <text x="78" y="328" fill="#e89862" font-family="sans-serif" font-size="11" font-weight="700">전환 퍼널 &amp; 재무 방어</text>
+  <text x="78" y="348" fill="#fffef9" font-family="sans-serif" font-size="12.5">합의 외 감가 0원 · 재고 12.23억 현금화 우선</text>
 
   <path d="M214 362v18m-5-5 5 5 5-5" stroke="#e6f0b9" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 
   <rect x="62" y="382" width="304" height="78" rx="14" fill="#e6f0b9"/>
-  <text x="80" y="408" fill="#355849" font-family="sans-serif" font-size="11" font-weight="700">수수료·외주비 절감 타겟 레버</text>
-  <text x="80" y="440" fill="#173f34" font-family="Arial, sans-serif" font-size="31" font-weight="800">6.02억</text>
-  <text x="192" y="438" fill="#2e5344" font-family="sans-serif" font-size="12.5" font-weight="700">판관비 18.57억의 32.4%</text>
+  <text x="80" y="408" fill="#355849" font-family="sans-serif" font-size="11" font-weight="700">지급수수료 중 브로커 대체 타겟</text>
+  <text x="80" y="440" fill="#173f34" font-family="Arial, sans-serif" font-size="29" font-weight="800">3.14억</text>
+  <text x="180" y="438" fill="#2e5344" font-family="sans-serif" font-size="11.5" font-weight="700">내 알선 몫 (외주 2.88억 분리)</text>
 
   <!-- Divider badge -->
   <circle cx="410" cy="288" r="22" fill="#f8f6ef" stroke="#173f34" stroke-width="2"/>
@@ -56,17 +56,17 @@
   <rect x="454" y="114" width="166" height="26" rx="13" fill="#1d3967"/>
   <text x="537" y="131" text-anchor="middle" fill="#fffef9" font-family="sans-serif" font-size="11" font-weight="800">TRACK 2 · 청년대표 주력</text>
   <text x="454" y="176" fill="#173f34" font-family="sans-serif" font-size="24" font-weight="800">리싸이클 컴퍼니 금융</text>
-  <text x="454" y="202" fill="#5b6d62" font-family="sans-serif" font-size="13">최성진(만 30세) · 산단 스크랩 B2B + 지원·대출</text>
+  <text x="454" y="202" fill="#5b6d62" font-family="sans-serif" font-size="13">최성진(만 30세) · 정산 비교진단 + 정책금융</text>
 
   <rect x="454" y="226" width="304" height="58" rx="12" fill="#f0f4e6"/>
-  <text x="470" y="250" fill="#1d3967" font-family="sans-serif" font-size="11" font-weight="700">KEITI 미래환경기업 도약 (택일)</text>
-  <text x="470" y="270" fill="#173f34" font-family="sans-serif" font-size="12.5" font-weight="700">2027.01.18~02.01 16:00 · 최대 1억 출연금</text>
+  <text x="470" y="250" fill="#1d3967" font-family="sans-serif" font-size="11" font-weight="700">KEITI 도약 (조건부 0.6~0.7억)</text>
+  <text x="470" y="270" fill="#173f34" font-family="sans-serif" font-size="12.5" font-weight="700">2027.01.18~02.01 16:00 · 비관계 실증 필수</text>
 
   <path d="M606 284v18m-5-5 5 5 5-5" stroke="#1d3967" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 
   <rect x="454" y="304" width="304" height="58" rx="12" fill="#eef1f6"/>
-  <text x="470" y="328" fill="#1d3967" font-family="sans-serif" font-size="11" font-weight="700">2027 저금리 정책대출 · 보증</text>
-  <text x="470" y="348" fill="#173f34" font-family="sans-serif" font-size="12.5" font-weight="700">중진공 연 2.5% · 파주 청년 2.5%p 이차보전</text>
+  <text x="470" y="328" fill="#1d3967" font-family="sans-serif" font-size="11" font-weight="700">총 차입 내부 상한 1.5억 이내</text>
+  <text x="470" y="348" fill="#173f34" font-family="sans-serif" font-size="12.5" font-weight="700">파주 청년 5천만 우선 · 중진공 연 2.5% 적격 시</text>
 
   <path d="M606 362v18m-5-5 5 5 5-5" stroke="#1d3967" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 
@@ -76,6 +76,6 @@
   <text x="646" y="438" fill="#fffef9" font-family="sans-serif" font-size="12" font-weight="700">2020.05.12 개업</text>
 
   <!-- Bottom note -->
-  <text x="42" y="524" fill="#516158" font-family="sans-serif" font-size="12">공고 원문·재무 제약 반영: (주)새창 부채비율 239% 신규 설비차입 보류 · 리싸이클 컴퍼니 폐차 광고/알선 문구 0% 차단</text>
+  <text x="42" y="524" fill="#516158" font-family="sans-serif" font-size="12">(주)새창 재고 12.23억 현금화 우선(파주 대환 서면 전 0원) · 리싸이클 컴퍼니 폐차 광고/알선 문구 0% 차단</text>
   <text x="778" y="524" text-anchor="end" fill="#173f34" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4">NEWWINDOW 270101</text>
 </svg>

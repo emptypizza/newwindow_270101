@@ -6,6 +6,11 @@ function formatWon(value) {
   return `${numberFormat.format(Math.round(value))}원`;
 }
 
+function formatSignedWon(value) {
+  const rounded = Math.round(value);
+  return `${rounded > 0 ? '+' : ''}${numberFormat.format(rounded)}원`;
+}
+
 function connectTabs(list, onChange) {
   if (!list) return null;
   const tabs = $$('[role="tab"]', list);
@@ -104,6 +109,7 @@ function initMarketingChannels(data) {
   const channelMap = new Map(data.marketingChannels.map((c) => [c.id, c]));
 
   const ownerBadgeEl = $('#ch-owner-badge');
+  const priorityEl = $('#ch-priority-status');
   const costEl = $('#ch-cost-guide');
   const titleEl = $('#ch-title');
   const goalEl = $('#ch-goal');
@@ -119,6 +125,11 @@ function initMarketingChannels(data) {
     if (tabId) panel.setAttribute('aria-labelledby', tabId);
 
     ownerBadgeEl.textContent = ch.ownerBadge;
+    if (priorityEl && ch.priorityStatus) {
+      priorityEl.textContent = ch.priorityStatus;
+      priorityEl.classList.toggle('is-hold', ch.priorityStatus.startsWith('Hold'));
+      priorityEl.classList.toggle('is-cut', ch.priorityStatus.startsWith('Cut'));
+    }
     costEl.textContent = ch.costGuide;
     titleEl.textContent = ch.title;
     goalEl.textContent = ch.goal;
@@ -144,7 +155,6 @@ function initMarketingChannels(data) {
   const initialTab = tabs ? $('[aria-selected="true"]', tabs) || $('[role="tab"]', tabs) : null;
   if (initialTab) renderChannel(initialTab.dataset.channel, initialTab.id);
 
-  // Hydrate Banned Claims
   const bannedList = $('#banned-claims-list');
   if (bannedList && Array.isArray(data.bannedClaims)) {
     bannedList.replaceChildren(...data.bannedClaims.map((item) => {
@@ -181,13 +191,14 @@ function initCacCalculator() {
   const inqEl = $('#cac-inquiries');
   const convEl = $('#cac-conv');
   const feeEl = $('#cac-broker-fee');
-  if (!adEl || !hoursEl || !wageEl || !inqEl || !convEl || !feeEl) return;
+  const offsetEl = $('#cac-direct-offset');
+  if (!adEl || !hoursEl || !wageEl || !inqEl || !convEl || !feeEl || !offsetEl) return;
 
   const mainEl = $('#cac-result-main');
   const netGainEl = $('#cac-net-gain');
   const summaryLineEl = $('#cac-summary-line');
-  const carsEl = $('#cac-cars');
   const totalCostEl = $('#cac-total-cost');
+  const adVatEl = $('#cac-ad-vat');
   const cashCacEl = $('#cac-cash-cac');
   const fullCacEl = $('#cac-full-cac');
   const bepEl = $('#cac-bep');
@@ -198,16 +209,16 @@ function initCacCalculator() {
 
   const presets = {
     organic_zero: {
-      ad: 0, hours: 12, wage: 25000, inq: 25, conv: 32, fee: 300000,
-      hint: '오가닉 기본: 광고 실비 0원으로 네이버 플레이스·카톡·GBP를 직접 운영해 초기 CAC를 낮춥니다.',
+      ad: 0, hours: 14, wage: 25000, inq: 25, conv: 24, fee: 150000, offset: 70000,
+      hint: '오가닉 기본: 광고 실비 0원 · 4대보험/퇴직충당(×1.19) 반영 · 대당 브로커비 15만 가정(실측 원장 확인 후 교체 필수).',
     },
     daangn_pilot: {
-      ad: 600000, hours: 16, wage: 25000, inq: 40, conv: 30, fee: 300000,
-      hint: '당근 로컬 파일럿: 광고비 60만 원 테스트(인력 40만 포함 총 100만). BEP 4대 이상이면 유지·확대 후보.',
+      ad: 600000, hours: 16, wage: 25000, inq: 40, conv: 30, fee: 150000, offset: 70435,
+      hint: '당근 60만 파일럿 (2라운드 검산): 광고 60만(VAT 6만 별도)+인력 47.6만=107.6만 원. 대당 수수료 15만·추가/반차 원가 70,435원 적용 시 12대도 적자(BEP 14대).',
     },
     redteam_downside: {
-      ad: 1200000, hours: 36.8, wage: 25000, inq: 30, conv: 20, fee: 300000,
-      hint: '레드팀 하방 검산: 실비 120만 + 인력 환산 92만 = 212만 원 투입 시 신규 6대만 입고되면 CAC 35.33만/대로 적자 전환됩니다.',
+      ad: 1200000, hours: 36.8, wage: 25000, inq: 30, conv: 20, fee: 150000, offset: 70435,
+      hint: '레드팀 하방: 광고 120만(VAT 12만 별도)+인력 109.48만=229.48만 원. 신규 6대 입고 시 대당 순절감으로는 회수 불가 구간입니다.',
     },
   };
 
@@ -227,33 +238,41 @@ function initCacCalculator() {
     const inquiries = Math.max(0, Number(inqEl.value) || 0);
     const convPct = Math.min(100, Math.max(0, Number(convEl.value) || 0));
     const brokerFee = Math.max(0, Number(feeEl.value) || 0);
+    const directOffset = Math.max(0, Number(offsetEl.value) || 0);
 
-    const cars = Math.round(inquiries * (convPct / 100) * 10) / 10;
-    const laborCost = Math.round(hours * wage);
-    const totalCost = adSpend + laborCost;
+    const expectedCars = inquiries * (convPct / 100);
+    const cars = Math.floor(expectedCars);
+    const laborCost = Math.round(hours * wage * 1.19);
+    const fixedCost = adSpend + laborCost;
+    const adVatCash = Math.round(adSpend * 0.10);
+
+    const netUnitSaving = brokerFee - directOffset;
     const cashCac = cars > 0 ? Math.round(adSpend / cars) : 0;
-    const fullCac = cars > 0 ? Math.round(totalCost / cars) : 0;
-    const grossSaved = Math.round(cars * brokerFee);
-    const netGain = grossSaved - totalCost;
-    const bepCars = brokerFee > 0 ? Math.ceil(totalCost / brokerFee) : 0;
+    const fullCac = cars > 0 ? Math.round(fixedCost / cars) : 0;
+    const totalNetSaved = cars * netUnitSaving;
+    const netGain = totalNetSaved - fixedCost;
+    const bepCars = netUnitSaving > 0 ? Math.ceil(fixedCost / netUnitSaving) : null;
 
-    netGainEl.textContent = `${netGain >= 0 ? '+' : ''}${formatWon(netGain)}`;
-    summaryLineEl.textContent = `예상 직유입 ${cars}대 · Full CAC ${formatWon(fullCac)}/대 (실비 ${formatWon(cashCac)}/대)`;
-    carsEl.textContent = `${cars}대`;
-    totalCostEl.textContent = formatWon(totalCost);
+    netGainEl.textContent = formatSignedWon(netGain);
+    summaryLineEl.textContent = `정산 기준 ${cars}대 (예상 ${expectedCars.toFixed(1)}대) · 대당 순절감 ${formatWon(netUnitSaving)} · BEP ${bepCars === null ? '산출불가' : `${bepCars}대`}`;
+    totalCostEl.textContent = formatWon(fixedCost);
+    adVatEl.textContent = formatWon(adVatCash);
     cashCacEl.textContent = cars > 0 ? `${formatWon(cashCac)}/대` : '-';
     fullCacEl.textContent = cars > 0 ? `${formatWon(fullCac)}/대` : '-';
-    bepEl.textContent = brokerFee > 0 ? `${bepCars}대` : '-';
-    grossSavedEl.textContent = formatWon(grossSaved);
+    bepEl.textContent = bepCars === null ? '불가' : `${bepCars}대`;
+    grossSavedEl.textContent = formatWon(totalNetSaved);
 
-    const isLoss = cars === 0 || (brokerFee > 0 && fullCac > brokerFee) || netGain < 0;
+    const isLoss = netUnitSaving <= 0 || (fixedCost > 0 && netGain < 0) || (cars === 0 && fixedCost > 0);
     mainEl.classList.toggle('is-loss', isLoss);
-    if (cars === 0) {
+    if (netUnitSaving <= 0) {
       warningEl.hidden = false;
-      warningEl.textContent = '예상 직유입 대수가 0대입니다. 문의 수·전환율을 확인하거나 유료 광고를 일시 중단하세요.';
+      warningEl.textContent = `경고: 대당 회피 수수료(${formatWon(brokerFee)})가 직영 추가·반차 기대원가(${formatWon(directOffset)}) 이하라 입고를 늘릴수록 손실입니다. 수수료 원장부터 재확인하세요.`;
+    } else if (cars === 0 && fixedCost > 0) {
+      warningEl.hidden = false;
+      warningEl.textContent = `예상 정산 대수가 0대입니다(예상 ${expectedCars.toFixed(1)}대). 유료 광고 집행을 중단하고 전환율·문의 경로를 점검하세요.`;
     } else if (netGain < 0) {
       warningEl.hidden = false;
-      warningEl.textContent = `경고: Full CAC(${formatWon(fullCac)}/대)가 대당 브로커 절감액(${formatWon(brokerFee)})을 초과해 월 ${formatWon(Math.abs(netGain))} 손실 구간입니다. 유료 광고비를 줄이거나 전환율을 끌어올리세요(손익분기 ${bepCars}대).`;
+      warningEl.textContent = `적자 경고: 월 ${formatWon(Math.abs(netGain))} 손실 구간입니다(보정 Full CAC ${formatWon(fullCac)}/대 > 대당 순절감 ${formatWon(netUnitSaving)}). 손익분기(${bepCars}대) 미달 시 유료 광고를 보류하세요.`;
     } else {
       warningEl.hidden = true;
       warningEl.textContent = '';
@@ -275,12 +294,13 @@ function initCacCalculator() {
       inqEl.value = String(p.inq);
       convEl.value = String(p.conv);
       feeEl.value = String(p.fee);
+      offsetEl.value = String(p.offset);
       hintEl.textContent = p.hint;
       compute();
     });
   });
 
-  [adEl, hoursEl, wageEl, inqEl, convEl, feeEl].forEach((el) => {
+  [adEl, hoursEl, wageEl, inqEl, convEl, feeEl, offsetEl].forEach((el) => {
     el.addEventListener('input', () => {
       clearPresets();
       compute();
@@ -488,39 +508,117 @@ function initFundingSection(data) {
   renderPrograms('all', 'fund-tab-all');
 }
 
+function simulateAmortization({ P, nomRate, subRate, subYears, feeRate, gRatio, G, R, repayType }) {
+  const graceMonths = Math.max(0, Math.round(G * 12));
+  const repayMonths = Math.max(1, Math.round(R * 12));
+  const totalMonths = repayType === 'bullet' ? graceMonths + repayMonths : graceMonths + repayMonths;
+  const subMonths = subRate > 0
+    ? (subYears > 0 ? Math.min(totalMonths, Math.round(subYears * 12)) : totalMonths)
+    : 0;
+
+  let bal = P;
+  let totalInt = 0;
+  let totalFee = 0;
+  let year1PrepaidFee = 0;
+  let graceMonthlyInt = 0;
+  let firstRepayMonthly = 0;
+  let peakAnnual = 0;
+  let curYearOutflow = 0;
+
+  for (let m = 0; m < totalMonths; m++) {
+    let mFee = 0;
+    if (m % 12 === 0 && feeRate > 0 && gRatio > 0) {
+      mFee = bal * gRatio * (feeRate / 100);
+      totalFee += mFee;
+      if (m === 0) year1PrepaidFee = mFee;
+    }
+
+    const curRate = Math.max(0, nomRate - (m < subMonths ? subRate : 0));
+    const mInt = bal * (curRate / 100) / 12;
+    totalInt += mInt;
+    if (m === 0 && graceMonths > 0) graceMonthlyInt = mInt;
+
+    let mPrin = 0;
+    if (repayType === 'bullet') {
+      if (m === totalMonths - 1) mPrin = bal;
+    } else if (m >= graceMonths) {
+      if (m === totalMonths - 1) {
+        mPrin = bal;
+      } else if (repayType === 'equal_payment') {
+        const rCur = curRate / 100 / 12;
+        const rem = totalMonths - m;
+        const pmt = rCur > 0
+          ? bal * (rCur * Math.pow(1 + rCur, rem)) / (Math.pow(1 + rCur, rem) - 1)
+          : bal / rem;
+        mPrin = Math.min(bal, Math.max(0, pmt - mInt));
+      } else {
+        mPrin = Math.min(bal, P / repayMonths);
+      }
+    }
+
+    if (repayType !== 'bullet' && m === graceMonths) firstRepayMonthly = mPrin + mInt;
+    if (repayType === 'bullet' && m === 0) graceMonthlyInt = mInt;
+    if (repayType === 'bullet' && m === totalMonths - 1) firstRepayMonthly = mPrin + mInt;
+
+    curYearOutflow += mPrin + mInt + mFee;
+    if (m % 12 === 11 || m === totalMonths - 1) {
+      if (curYearOutflow > peakAnnual) peakAnnual = curYearOutflow;
+      curYearOutflow = 0;
+    }
+
+    bal = Math.max(0, bal - mPrin);
+  }
+
+  return {
+    totalYears: totalMonths / 12,
+    totalInt: Math.round(totalInt),
+    totalFee: Math.round(totalFee),
+    totalCost: Math.round(totalInt + totalFee),
+    year1PrepaidFee: Math.round(year1PrepaidFee),
+    graceMonthlyInt: Math.round(graceMonthlyInt),
+    firstRepayMonthly: Math.round(firstRepayMonthly),
+    peakAnnual: Math.round(peakAnnual),
+  };
+}
+
 function initLoanCalculator() {
   const principalEl = $('#loan-principal');
   const nominalEl = $('#loan-nominal-rate');
   const subsidyEl = $('#loan-subsidy-rate');
   const feeEl = $('#loan-guarantee-fee');
-  const marketEl = $('#loan-market-rate');
+  const ratioEl = $('#loan-guarantee-ratio');
   const graceEl = $('#loan-grace-years');
   const repayEl = $('#loan-repay-years');
-  if (!principalEl || !nominalEl || !subsidyEl || !feeEl || !marketEl || !graceEl || !repayEl) return;
+  const subYearsEl = $('#loan-subsidy-years');
+  const repayTypeEl = $('#loan-repay-type');
+  const marketEl = $('#loan-market-rate');
+  if (!principalEl || !nominalEl || !subsidyEl || !feeEl || !ratioEl || !graceEl || !repayEl || !subYearsEl || !repayTypeEl || !marketEl) return;
 
-  const savedEl = $('#loan-annual-saved');
+  const mainEl = $('#loan-result-main');
+  const totalSavedEl = $('#loan-total-saved');
   const summaryEl = $('#loan-rate-summary');
   const effRateEl = $('#loan-effective-rate');
-  const annPolicyEl = $('#loan-annual-policy');
-  const annMarketEl = $('#loan-annual-market');
-  const monthGraceEl = $('#loan-monthly-grace');
-  const monthRepayEl = $('#loan-monthly-repay');
-  const monthSavedEl = $('#loan-monthly-saved');
+  const totalPolicyEl = $('#loan-total-policy');
+  const totalMarketEl = $('#loan-total-market');
+  const year1FeeEl = $('#loan-year1-fee');
+  const monthPairEl = $('#loan-monthly-pair');
+  const peakAnnualEl = $('#loan-peak-annual');
+  const warningEl = $('#loan-warning');
   const hintEl = $('#loan-hint');
   const defaultHint = hintEl.textContent;
 
   const presets = {
     kosmes_200m: {
-      principal: 20000, nominal: 2.5, subsidy: 0.0, fee: 0.0, market: 5.8, grace: 3, repay: 3,
-      hint: '중진공 청년전용창업자금 가정: 일반 운전자금 2억 · 연 2.5% 고정 · 6년(거치 3년 포함). 직접대출 기준 보증료 0% 가정.',
+      principal: 20000, nominal: 2.5, subsidy: 0.0, fee: 0.0, ratio: 0, grace: 3, repay: 3, subYears: 0, repayType: 'equal_principal', market: 5.8,
+      hint: '중진공 2억(직접대출·연 2.5% 고정·3년 거치+3년 원금균등): 기존 잔액 무시 계산 대비 실제 누적 절감액은 29,975,000원(연평균 4,995,833원)입니다.',
     },
     paju_50m: {
-      principal: 5000, nominal: 5.2, subsidy: 2.5, fee: 0.8, market: 6.2, grace: 1, repay: 3,
-      hint: '파주시 청년 소상공인 특례보증 가정: 협약금리 5.2% − 청년 이차보전 2.5%p + 경기신보 보증료 0.8% = 실질 3.50% 예시.',
+      principal: 5000, nominal: 5.2, subsidy: 2.5, fee: 0.8, ratio: 100, grace: 1, repay: 4, subYears: 4, repayType: 'equal_principal', market: 6.2,
+      hint: '파주 청년 5천만(1+4년·첫 4년만 2.5%p 이차보전, 5년차 보전 종료 추가이자 약 +17만 원): 보증료 40만 원은 연초 잔액 기준 별도 선납으로 분리했습니다.',
     },
     kibo_100m: {
-      principal: 10000, nominal: 4.3, subsidy: 0.0, fee: 0.5, market: 6.0, grace: 1, repay: 2,
-      hint: '기보 1억 보증 가정(6년차 예시): 0.3% 고정보증료는 창업 5년 이내 구분이므로 6년차는 실제 적용 보증료율(예: 0.5%)을 지점에서 확인하세요.',
+      principal: 10000, nominal: 4.3, subsidy: 0.0, fee: 0.5, ratio: 95, grace: 1, repay: 2, subYears: 0, repayType: 'equal_principal', market: 6.0,
+      hint: '기보 1억(95% 보증·6년차 0.5% 가정): 0.3% 고정보증료는 창업 5년 이내 기준입니다. 1년 연장형은 미연장 시 1억 상환 위험을 별도 점검하세요.',
     },
   };
 
@@ -534,34 +632,46 @@ function initLoanCalculator() {
   };
 
   const compute = () => {
-    const principalManwon = Math.max(0, Number(principalEl.value) || 0);
-    const principalWon = principalManwon * 10000;
-    const nominal = Math.max(0, Number(nominalEl.value) || 0);
-    const subsidy = Math.max(0, Number(subsidyEl.value) || 0);
-    const fee = Math.max(0, Number(feeEl.value) || 0);
-    const market = Math.max(0, Number(marketEl.value) || 0);
-    const repayYears = Math.max(1, Number(repayEl.value) || 1);
+    const P = Math.max(0, Number(principalEl.value) || 0) * 10000;
+    const nomRate = Math.max(0, Number(nominalEl.value) || 0);
+    const subRate = Math.max(0, Number(subsidyEl.value) || 0);
+    const feeRate = Math.max(0, Number(feeEl.value) || 0);
+    const gRatio = Math.min(100, Math.max(0, Number(ratioEl.value) || 0)) / 100;
+    const G = Math.max(0, Number(graceEl.value) || 0);
+    const R = Math.max(1, Number(repayEl.value) || 1);
+    const subYears = Math.max(0, Number(subYearsEl.value) || 0);
+    const repayType = repayTypeEl.value;
+    const marketRate = Math.max(0, Number(marketEl.value) || 0);
 
-    const netInterestRate = Math.max(0, nominal - subsidy);
-    const effectiveRate = netInterestRate + fee;
+    const policy = simulateAmortization({ P, nomRate, subRate, subYears, feeRate, gRatio, G, R, repayType });
+    const market = simulateAmortization({ P, nomRate: marketRate, subRate: 0, subYears: 0, feeRate: 0, gRatio: 0, G, R, repayType });
 
-    const annualPolicyCost = Math.round(principalWon * (effectiveRate / 100));
-    const annualMarketCost = Math.round(principalWon * (market / 100));
-    const annualSaved = annualMarketCost - annualPolicyCost;
+    const totalSaved = market.totalCost - policy.totalCost;
+    const avgAnnualSaved = policy.totalYears > 0 ? totalSaved / policy.totalYears : 0;
+    const initNetRate = Math.max(0, nomRate - subRate);
 
-    const monthlyGraceCost = Math.round(annualPolicyCost / 12);
-    const monthlyRepayPrincipal = Math.round(principalWon / (repayYears * 12));
-    const monthlyFirstRepay = monthlyRepayPrincipal + monthlyGraceCost;
-    const monthlySaved = Math.round(annualSaved / 12);
+    totalSavedEl.textContent = formatSignedWon(totalSaved);
+    summaryEl.textContent = `연평균 절감 ${formatWon(avgAnnualSaved)}/년 · 총 ${policy.totalYears}년 (${G}년 거치 + ${R}년 상환)`;
+    effRateEl.textContent = `${initNetRate.toFixed(2)}%${feeRate > 0 && gRatio > 0 ? ` (+보증 ${(feeRate * gRatio).toFixed(2)}%)` : ''}`;
+    totalPolicyEl.textContent = formatWon(policy.totalCost);
+    totalMarketEl.textContent = formatWon(market.totalCost);
+    year1FeeEl.textContent = `${formatWon(policy.year1PrepaidFee)} (별도 납부)`;
+    const graceStr = G > 0 || repayType === 'bullet' ? `${formatWon(policy.graceMonthlyInt)}` : '없음';
+    monthPairEl.textContent = `${graceStr} / ${formatWon(policy.firstRepayMonthly)}`;
+    peakAnnualEl.textContent = `${formatWon(policy.peakAnnual)}/년`;
 
-    savedEl.textContent = `${annualSaved >= 0 ? '' : ''}${formatWon(annualSaved)} / 년`;
-    summaryEl.textContent = `실질 연 부담률 ${effectiveRate.toFixed(2)}% (이자 ${netInterestRate.toFixed(2)}% + 보증료 ${fee.toFixed(2)}%)`;
-    effRateEl.textContent = `${effectiveRate.toFixed(2)}%`;
-    annPolicyEl.textContent = formatWon(annualPolicyCost);
-    annMarketEl.textContent = formatWon(annualMarketCost);
-    monthGraceEl.textContent = `${formatWon(monthlyGraceCost)}/월`;
-    monthRepayEl.textContent = `${formatWon(monthlyFirstRepay)}/월`;
-    monthSavedEl.textContent = `${formatWon(monthlySaved)}/월`;
+    const isLoss = totalSaved < 0;
+    mainEl.classList.toggle('is-loss', isLoss);
+    if (isLoss) {
+      warningEl.hidden = false;
+      warningEl.textContent = `주의: 보증료 포함 총비용이 시중 비교금리보다 ${formatWon(Math.abs(totalSaved))} 더 높습니다. 비교 실질금리·보증료율을 다시 확인하세요.`;
+    } else if (policy.peakAnnual >= 45000000) {
+      warningEl.hidden = false;
+      warningEl.textContent = `DSCR 경고: 상환 피크가 연 ${formatWon(policy.peakAnnual)}입니다. 리싸이클 컴퍼니 실제 연간 상환가능현금이 피크의 1.2배(${formatWon(policy.peakAnnual * 1.2)}) 미만이면 차입 규모를 축소하세요.`;
+    } else {
+      warningEl.hidden = true;
+      warningEl.textContent = '';
+    }
   };
 
   presetBtns.forEach((btn) => {
@@ -577,16 +687,23 @@ function initLoanCalculator() {
       nominalEl.value = String(p.nominal);
       subsidyEl.value = String(p.subsidy);
       feeEl.value = String(p.fee);
-      marketEl.value = String(p.market);
+      ratioEl.value = String(p.ratio);
       graceEl.value = String(p.grace);
       repayEl.value = String(p.repay);
+      subYearsEl.value = String(p.subYears);
+      repayTypeEl.value = p.repayType;
+      marketEl.value = String(p.market);
       hintEl.textContent = p.hint;
       compute();
     });
   });
 
-  [principalEl, nominalEl, subsidyEl, feeEl, marketEl, graceEl, repayEl].forEach((el) => {
+  [principalEl, nominalEl, subsidyEl, feeEl, ratioEl, graceEl, repayEl, subYearsEl, repayTypeEl, marketEl].forEach((el) => {
     el.addEventListener('input', () => {
+      clearPresets();
+      compute();
+    });
+    el.addEventListener('change', () => {
       clearPresets();
       compute();
     });
@@ -596,6 +713,57 @@ function initLoanCalculator() {
 }
 
 function initRoadmapAndChecklist(data) {
+  if (data.round2Consensus) {
+    const r2 = data.round2Consensus;
+    const budgetNoteEl = $('#consensus-budget-note');
+    if (budgetNoteEl && r2.budgetNote) budgetNoteEl.textContent = r2.budgetNote;
+
+    const bwGrid = $('#bandwidth-grid');
+    if (bwGrid && Array.isArray(r2.bandwidthPlan)) {
+      bwGrid.replaceChildren(...r2.bandwidthPlan.map((item) => {
+        const card = document.createElement('div');
+        card.className = 'bw-card';
+        const step = document.createElement('span');
+        step.className = 'bw-step';
+        step.textContent = item.step;
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+        const p = document.createElement('p');
+        p.textContent = item.detail;
+        const owner = document.createElement('span');
+        owner.className = 'bw-owner';
+        owner.textContent = `담당: ${item.owner}`;
+        card.append(step, title, p, owner);
+        return card;
+      }));
+    }
+
+    const holdEl = $('#consensus-hold');
+    if (holdEl && r2.holdItems) holdEl.textContent = r2.holdItems;
+    const cutEl = $('#consensus-cut');
+    if (cutEl && r2.cutItems) cutEl.textContent = r2.cutItems;
+
+    const gatesBody = $('#meeting-gates-body');
+    if (gatesBody && Array.isArray(r2.meeting5Gates)) {
+      gatesBody.replaceChildren(...r2.meeting5Gates.map((g) => {
+        const tr = document.createElement('tr');
+        const tdCode = document.createElement('td');
+        const st = document.createElement('strong');
+        st.textContent = `${g.code} · ${g.topic}`;
+        tdCode.appendChild(st);
+        const tdQ = document.createElement('td');
+        tdQ.textContent = g.question;
+        const tdPass = document.createElement('td');
+        tdPass.textContent = g.passAction;
+        const tdFail = document.createElement('td');
+        tdFail.className = 'is-fail';
+        tdFail.textContent = g.failAction;
+        tr.append(tdCode, tdQ, tdPass, tdFail);
+        return tr;
+      }));
+    }
+  }
+
   const calGrid = $('#golden-calendar-grid');
   if (calGrid && Array.isArray(data.goldenCalendar)) {
     calGrid.replaceChildren(...data.goldenCalendar.map((step) => {

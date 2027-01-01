@@ -30,13 +30,13 @@ body {
   overflow-wrap: break-word;
 }
 
-button, input { font: inherit; }
-button, a, input { -webkit-tap-highlight-color: transparent; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; border: 0; cursor: pointer; background: transparent; }
 button:disabled { cursor: default; }
 a { color: inherit; text-decoration: none; }
-button, summary, a, input { outline-offset: 4px; }
-button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+button, summary, a, input, select { outline-offset: 4px; }
+button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
   outline: 3px solid var(--orange-deep);
 }
 svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -177,10 +177,13 @@ code {
 }
 .badge-saechang { background: var(--ink); color: var(--lime); }
 .badge-recycle { background: var(--navy); color: var(--white); }
-.cost-pill, .legal-tag {
+.cost-pill, .legal-tag, .status-pill {
   display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700;
   padding: 5px 11px; border-radius: 999px; background: #ebeee2; color: var(--ink);
 }
+.status-pill { background: var(--lime); color: var(--ink); font-weight: 800; }
+.status-pill.is-hold { background: #fff0df; color: #7e3d12; border: 1px solid #ecc69d; }
+.status-pill.is-cut { background: #ffebe8; color: var(--danger); border: 1px solid #f2b7ae; }
 .goal-pill {
   font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 12px;
   background: #f0f4e6; color: var(--ink); border: 1px solid #d5dec5;
@@ -274,13 +277,15 @@ code {
 .calc-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: stretch; }
 .calc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
 .calc-inputs label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: #d3e1da; }
-.calc-inputs input {
+.calc-inputs input, .calc-inputs select {
   width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid rgba(255, 254, 249, 0.24);
-  background: rgba(255, 254, 249, 0.1); color: var(--white); font-size: 15px; font-weight: 700;
+  background: rgba(255, 254, 249, 0.1); color: var(--white); font-size: 14.5px; font-weight: 700;
 }
-.calc-inputs input:focus-visible { outline-color: var(--lime); background: rgba(255, 254, 249, 0.16); }
+.calc-inputs select option { background: var(--navy); color: var(--white); }
+.calc-inputs input:focus-visible, .calc-inputs select:focus-visible { outline-color: var(--lime); background: rgba(255, 254, 249, 0.16); }
 .is-highlight-input input { border-color: var(--lime); }
 .dual-input { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.triple-input { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 6px; align-items: center; }
 
 .calc-results {
   background: rgba(255, 254, 249, 0.08); border: 1px solid rgba(255, 254, 249, 0.16);
@@ -387,6 +392,31 @@ code {
 .funding-detail a { display: inline-flex; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--navy); }
 .funding-summary-row { padding: 20px 24px; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
 
+/* Round 2 Consensus & 15:00 Meeting Gates */
+.consensus-band {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 28px; margin-bottom: 28px; box-shadow: 0 12px 30px rgba(23, 63, 52, 0.05);
+}
+.bandwidth-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.bw-card {
+  background: #f5f6ee; border: 1px solid #dde1d2; border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.bw-card:first-child { background: #e6f0b9; border-color: #c8d98e; }
+.bw-step { font-family: Arial, sans-serif; font-size: 11px; font-weight: 800; color: var(--navy); letter-spacing: 0.04em; }
+.bw-card strong { font-size: 15px; }
+.bw-card p { font-size: 12.5px; color: #364a40; line-height: 1.5; }
+.bw-owner { font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: auto; }
+.hold-cut-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.hc-box { padding: 12px 15px; border-radius: 12px; font-size: 12.5px; line-height: 1.55; }
+.hc-box.is-hold { background: #fff6ea; border: 1px solid #edd2b2; color: #6e3d12; }
+.hc-box.is-cut { background: #fff1ef; border: 1px solid #f0c2bb; color: var(--danger); }
+.gates-table-wrap { overflow-x: auto; }
+.gates-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gates-table th, .gates-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #e4e7db; vertical-align: top; }
+.gates-table th { font-size: 12px; font-weight: 800; color: var(--navy); background: #f4f5ee; white-space: nowrap; }
+.gates-table td.is-fail { color: var(--danger); font-weight: 700; }
+
 /* Golden Calendar */
 .calendar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 34px; }
 .calendar-card {
@@ -461,7 +491,8 @@ code {
   .channel-tabs { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
   .channel-tabs button { min-width: 210px; transform: none !important; }
   .calc-grid, .panel-grid, .panel-footer-notes, .playbook-grid, .profile-compare, .checklist-columns, .sources-list { grid-template-columns: 1fr; }
-  .calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-grid, .bandwidth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hold-cut-strip { grid-template-columns: 1fr; }
   .funding-toggle { grid-template-columns: 1fr auto; }
   .funding-metrics { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 10px 18px; }
 }
@@ -473,7 +504,7 @@ code {
   .section { padding-top: 62px; padding-bottom: 62px; }
   .mobile-break { display: inline; }
   .desktop-break { display: none; }
-  .lever-banner, .kpi-strip, .calendar-grid, .calc-inputs, .result-breakdown, .playbook-meta-grid, .funding-detail-grid { grid-template-columns: 1fr; }
+  .lever-banner, .kpi-strip, .calendar-grid, .bandwidth-grid, .calc-inputs, .result-breakdown, .playbook-meta-grid, .funding-detail-grid { grid-template-columns: 1fr; }
   .banned-row { grid-template-columns: 1fr; gap: 6px; }
   .banned-arrow { display: none; }
   .calc-tool, .channel-panel, .checklist-shell { padding: 20px; }
